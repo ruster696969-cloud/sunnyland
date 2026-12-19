@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using TMPro;
 
 public class player : MonoBehaviour
 {
@@ -18,22 +19,36 @@ public class player : MonoBehaviour
     public int currentHealth;
     public Slider healthSlider;
     public int crystals = 0;
+    public TextMeshProUGUI crystalsText;
+    public GameObject winPanel;
 
     [Header("Пистолет")]
     public GameObject bulletPrefab;
     public Transform firePoint;
 
+    [Header("Звуки")]
+    public AudioClip jumpSound;
+    public AudioClip shootSound;
+    public AudioClip crystalSound;
+    public AudioClip hurtSound;
+
     private bool isGrounded;
+    private Vector3 respawnPoint;
     private bool isSwimming = false;
+    private float defaultGravity;
     private Rigidbody2D rb;
     private Animator anim;
+    private AudioSource audioSource;
     private float horizontal_input;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         anim = GetComponent<Animator>();
+        audioSource = GetComponent<AudioSource>();
+        defaultGravity = rb.gravityScale;
         currentHealth = maxHealth;
+        respawnPoint = transform.position;
 
         if (healthSlider != null)
         {
@@ -70,6 +85,7 @@ public class player : MonoBehaviour
         else if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            if (audioSource != null && jumpSound != null) audioSource.PlayOneShot(jumpSound);
         }
 
         if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.F))
@@ -84,7 +100,7 @@ public class player : MonoBehaviour
         {
             transform.localScale = new Vector3(Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
         }
-        else if (horizontal_input != 0)
+        else if (horizontal_input < 0)
         {
             transform.localScale = new Vector3(-Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
         }
@@ -95,6 +111,7 @@ public class player : MonoBehaviour
         if (bulletPrefab != null && firePoint != null)
         {
             GameObject bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
+            if (audioSource != null && shootSound != null) audioSource.PlayOneShot(shootSound);
             if (bullet.TryGetComponent(out Bullet bulletScript))
             {
                 bulletScript.direction = Mathf.Sign(transform.localScale.x);
@@ -104,6 +121,7 @@ public class player : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
+        if (audioSource != null && hurtSound != null) audioSource.PlayOneShot(hurtSound);
         currentHealth -= damage;
         if (healthSlider != null)
         {
@@ -112,7 +130,9 @@ public class player : MonoBehaviour
 
         if (currentHealth <= 0)
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            currentHealth = maxHealth;
+            if (healthSlider != null) healthSlider.value = currentHealth;
+            transform.position = respawnPoint;
         }
     }
 
@@ -121,11 +141,22 @@ public class player : MonoBehaviour
         if (other.CompareTag("Crystal"))
         {
             crystals++;
+            if (crystalsText != null) crystalsText.text = "Кристаллы: " + crystals;
+            if (audioSource != null && crystalSound != null) audioSource.PlayOneShot(crystalSound);
             Destroy(other.gameObject);
         }
         else if (other.CompareTag("Spike"))
         {
             TakeDamage(25);
+        }
+        else if (other.CompareTag("Checkpoint"))
+        {
+            respawnPoint = other.transform.position;
+        }
+        else if (other.CompareTag("Finish"))
+        {
+            if (winPanel != null) winPanel.SetActive(true);
+            Time.timeScale = 0f;
         }
     }
 
@@ -143,7 +174,7 @@ public class player : MonoBehaviour
         if (other.CompareTag("Water"))
         {
             isSwimming = false;
-            rb.gravityScale = 3f;
+            rb.gravityScale = defaultGravity;
         }
     }
 
@@ -156,3 +187,5 @@ public class player : MonoBehaviour
         }
     }
 }
+
+
