@@ -3,7 +3,11 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - Crystal
+  - Spike
+  - Enemy
+  - Water
   layers:
   - Default
   - TransparentFX
