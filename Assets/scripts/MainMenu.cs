@@ -7,5 +7,11 @@ public class MainMenu : MonoBehaviour
     {
         SceneManager.LoadScene("SampleScene");
     }
+    public void LoadLevel(string levelName)
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(levelName);
+    }
+
 }
 
