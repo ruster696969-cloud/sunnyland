@@ -7,6 +7,8 @@ public class player : MonoBehaviour
 {
     [Header("Настройка движения")]
     public float speed = 5f;
+    public float swimSpeed = 2.2f;    // Скорость плавания в воде (меньше обычной)
+    public float swimUpSpeed = 2.5f;  // Скорость всплытия на пробел
     public float jumpForce = 7f;
 
     [Header("Проверка земли")]
@@ -36,6 +38,7 @@ public class player : MonoBehaviour
     private Vector3 respawnPoint;
     private bool isSwimming = false;
     private float defaultGravity;
+    private float defaultDamping;
     private Rigidbody2D rb;
     private Animator anim;
     private AudioSource audioSource;
@@ -47,6 +50,7 @@ public class player : MonoBehaviour
         anim = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
         defaultGravity = rb.gravityScale;
+        defaultDamping = rb.linearDamping;
         currentHealth = maxHealth;
         respawnPoint = transform.position;
 
@@ -60,7 +64,10 @@ public class player : MonoBehaviour
     void Update()
     {
         horizontal_input = Input.GetAxisRaw("Horizontal");
-        rb.linearVelocity = new Vector2(horizontal_input * speed, rb.linearVelocity.y);
+
+        // Выбираем скорость: в воде плывём медленнее (swimSpeed), на суше бежим как обычно (speed)
+        float currentSpeed = isSwimming ? swimSpeed : speed;
+        rb.linearVelocity = new Vector2(horizontal_input * currentSpeed, rb.linearVelocity.y);
 
         if (anim != null)
         {
@@ -79,7 +86,7 @@ public class player : MonoBehaviour
         {
             if (Input.GetKey(KeyCode.Space))
             {
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, 4f);
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, swimUpSpeed);
             }
         }
         else if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
@@ -165,7 +172,8 @@ public class player : MonoBehaviour
         if (other.CompareTag("Water"))
         {
             isSwimming = true;
-            rb.gravityScale = 0.4f;
+            rb.gravityScale = 0.25f;   // Погружается медленнее
+            rb.linearDamping = 3f;     // Сопротивление воды
         }
     }
 
@@ -175,6 +183,7 @@ public class player : MonoBehaviour
         {
             isSwimming = false;
             rb.gravityScale = defaultGravity;
+            rb.linearDamping = defaultDamping;
         }
     }
 
@@ -187,5 +196,6 @@ public class player : MonoBehaviour
         }
     }
 }
+
 
 
