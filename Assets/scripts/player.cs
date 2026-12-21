@@ -148,7 +148,7 @@ public class player : MonoBehaviour
         if (other.CompareTag("Crystal"))
         {
             crystals++;
-            if (crystalsText != null) crystalsText.text = "Кристаллы: " + crystals;
+            crystalsText.text = "x " + crystals;
             if (audioSource != null && crystalSound != null) audioSource.PlayOneShot(crystalSound);
             Destroy(other.gameObject);
         }
