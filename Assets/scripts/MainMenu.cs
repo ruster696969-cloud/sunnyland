@@ -12,6 +12,13 @@ public class MainMenu : MonoBehaviour
         Time.timeScale = 1f;
         SceneManager.LoadScene(levelName);
     }
-
+    public void SetFullscreen(bool isFullscreen)
+    {
+        Screen.fullScreen = isFullscreen;
+    }
+    public void QuitGame()
+    {
+        Application.Quit();
+    }
 }
 
